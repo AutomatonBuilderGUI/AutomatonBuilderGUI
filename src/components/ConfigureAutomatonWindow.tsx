@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import TokenWrapper from "../TokenWrapper";
-import StateManager from "../Managers/StateManager";
+import StateManager from "../managers/StateManager";
 import {
   CoreListItem,
   CoreListItem_Left,

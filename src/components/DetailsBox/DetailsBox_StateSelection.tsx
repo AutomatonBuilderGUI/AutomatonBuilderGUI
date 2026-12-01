@@ -1,10 +1,10 @@
 import { useState, useEffect } from "react";
 import NodeWrapper from "../../NodeWrapper";
 import SelectableObject from "../../SelectableObject";
-import StateManager from "../../Managers/StateManager";
+import StateManager from "../../managers/StateManager";
 import { useActionStack } from "../../utilities/ActionStackUtilities";
 import { CoreListItem, CoreListItem_Left, ListItem } from "../ListItem";
-import { StackableAction } from "../../Managers/StackableAction";
+import { StackableAction } from "../../managers/StackableAction";
 
 interface DetailsBox_StateSelectionProps {
   nodeWrappers: NodeWrapper[];

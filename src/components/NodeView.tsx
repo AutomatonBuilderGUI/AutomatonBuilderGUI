@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import StateManager from "../Managers/StateManager";
+import StateManager from "../managers/StateManager";
 
 interface NodeViewProps {}
 

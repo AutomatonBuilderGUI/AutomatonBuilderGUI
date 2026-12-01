@@ -1,5 +1,5 @@
 import { v4 as uuidv4 } from "uuid";
-import { SerializableToken } from "./Managers/SerializableInterfaces";
+import { SerializableToken } from "./managers/SerializableInterfaces";
 
 /**
  * The class that holds token information and acts as a persistent reference

@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import CommentRegion from "../../CommentRegion";
 import SelectableObject from "../../SelectableObject";
-import StateManager from "../../Managers/StateManager";
+import StateManager from "../../managers/StateManager";
 import { useActionStack } from "../../utilities/ActionStackUtilities";
 import { CoreListItem, CoreListItem_Left, ListItem } from "../ListItem";
 

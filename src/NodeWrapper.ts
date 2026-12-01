@@ -1,11 +1,11 @@
 import Konva from "konva";
-import StateManager from "./Managers/StateManager";
-import { SerializableState } from "./Managers/SerializableInterfaces";
+import StateManager from "./managers/StateManager";
+import { SerializableState } from "./managers/SerializableInterfaces";
 import { Tool } from "./Tool";
 import { Vector2d } from "konva/lib/types";
 import SelectableObject from "./SelectableObject";
 import { v4 as uuidv4 } from "uuid";
-import { StackableAction } from "./Managers/StackableAction";
+import { StackableAction } from "./managers/StackableAction";
 
 /**
  * The class that holds node information (label, start node status, etc)

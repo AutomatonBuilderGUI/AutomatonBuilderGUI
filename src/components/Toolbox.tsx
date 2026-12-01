@@ -1,10 +1,10 @@
 import { Tool } from "../Tool";
 import ToolButton from "./ToolButton";
-import StateManager from "../Managers/StateManager";
+import StateManager from "../managers/StateManager";
 import { useRef } from "react";
 import { useState } from "react";
 import { ChangeEvent } from "react";
-import { uploadJSON, downloadJSON, loadAutomaton } from "../Managers/FileIO";
+import { uploadJSON, downloadJSON, loadAutomaton } from "../managers/FileIO";
 import {
   BsCursor,
   BsCursorFill,
@@ -31,7 +31,7 @@ import {
   resetZoom,
   centerStage,
   fitAutomatonOnScreen,
-} from "../Managers/ZoomManager";
+} from "../managers/ZoomManager";
 import { TbZoomReset } from "react-icons/tb";
 import { GrGrid } from "react-icons/gr";
 import ConfirmationDialog from "./ConfirmationDialog";
