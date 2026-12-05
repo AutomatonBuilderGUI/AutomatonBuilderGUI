@@ -460,7 +460,7 @@ export default class NodeWrapper extends SelectableObject {
         }
       });
 
-      StateManager.startDragElementsOperation(this.lastPos);
+      StackableAction.startDragElementsOperation(this.lastPos);
     }
   }
 

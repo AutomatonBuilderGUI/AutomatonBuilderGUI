@@ -24,7 +24,6 @@ import {
   SetNodesIsAcceptActionData,
   ResizeCommentActionData,
   SetCommentsTextActionData,
-  MoveCommentsActionData,
   SetCommentsColorActionData,
   PasteActionData,
   CutActionData,
