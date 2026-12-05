@@ -65,6 +65,17 @@ export function onKeyDown(ev: KeyboardEvent) {
     return;
   }
 
+  // ** handle Ctrl+Y and Ctrl+Shift+Z (redo)**
+  if (
+    (ev.metaKey || ev.ctrlKey) &&
+    (ev.key == "Z" || (ev.key == "z" && ev.shiftKey) || ev.key == "y") &&
+    !this.debugActive
+  ) {
+    ev.preventDefault();
+    UndoRedoManager.redo();
+    return;
+  }
+
   // **Handle Ctrl+C (Copy)**
   if (
     (ev.metaKey || ev.ctrlKey) &&
