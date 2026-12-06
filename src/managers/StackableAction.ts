@@ -29,18 +29,9 @@ export class SetNodesIsAcceptActionData extends ActionData {
   public nodes: NodeWrapper[];
 }
 
-/** Holds the data associated with a "move nodes" action. */
-class MoveStatesActionData extends ActionData {
-  /** The amount by which nodes were moved in this action. */
-  public delta: Vector2d;
-
-  /** The nodes moved in this action. */
-  public states: Array<NodeWrapper>;
-}
-
 export class StackableAction {
   /** The initial position of one of the nodes when nodes are dragged. */
-  static _dragStatesStartPosition: Vector2d | null = null;
+  static _dragElementsStartPosition: Vector2d | null = null;
 
   /**
    * Updates the position of the start node arrow to align with the
@@ -87,65 +78,97 @@ export class StackableAction {
   }
 
   /**
-   * Pushes an action to the action stack that moves the selected nodes
+   * Stores the initial position of one of the elements at the beginning of a
+   * dragging operation. This value is compared to the same element's
+   * position as the drag operation continues, so that the same offset is
+   * applied to all selected elements and it appears the user is dragging all
+   * nodes at once.
+   * @param startPos The initial position of one of the nodes.
+   */
+  public static startDragElementsOperation(startPos: Vector2d) {
+    this._dragElementsStartPosition = startPos;
+  }
+
+  /**
+   * Pushes an action to the action stack that moves the selected elements
    * by a certain amount.
    * @param finalPos The final position of the same node as was used for
    * `StateManager.startDragStatesOperation` at the beginning of this drag
    * operation.
    */
-  public static completeDragStatesOperation(finalPos: Vector2d) {
-    const startPos = this._dragStatesStartPosition;
+  public static completeDragElementsOperation(finalPos: Vector2d) {
+    const startPos = this._dragElementsStartPosition;
     const endPos = finalPos;
     const delta: Vector2d = {
       x: endPos.x - startPos.x,
       y: endPos.y - startPos.y,
     };
 
-    const moveStatesForward = (data: MoveStatesActionData) => {
-      data.states.forEach((state) => {
-        state.setPosition({
-          x: state.nodeGroup.position().x + delta.x,
-          y: state.nodeGroup.position().y + delta.y,
-        });
+    const draggedStuff: Array<SelectableObject> =
+      StateManager.selectedObjects.filter(
+        (e: SelectableObject) => !(e instanceof TransitionWrapper),
+      );
 
-        if (StateManager.startNode === state) {
+    let moveElementsForward = (data: MoveElementsActionData) => {
+      data.elements.forEach((element: SelectableObject) => {
+        element.konvaObject.position({
+          x: element.konvaObject.position().x + delta.x,
+          y: element.konvaObject.position().y + delta.y,
+        });
+        if (StateManager.startNode === element) {
           this.updateStartNodePosition();
         }
       });
       StateManager.updateTransitions();
     };
 
-    let moveStatesBackward = (data: MoveStatesActionData) => {
-      data.states.forEach((state) => {
-        state.setPosition({
-          x: state.nodeGroup.position().x - delta.x,
-          y: state.nodeGroup.position().y - delta.y,
+    let moveElementsBackward = (data: MoveElementsActionData) => {
+      data.elements.forEach((element: SelectableObject) => {
+        element.konvaObject.position({
+          x: element.konvaObject.position().x - delta.x,
+          y: element.konvaObject.position().y - delta.y,
         });
-
-        if (StateManager.startNode === state) {
+        if (StateManager.startNode === element) {
           this.updateStartNodePosition();
         }
       });
       StateManager.updateTransitions();
     };
 
-    let moveStatesString = "Move ";
-    if (StateManager.selectedObjects.length > 1) {
-      moveStatesString += `${StateManager.selectedObjects.length} Nodes`;
-    } else if (StateManager.selectedObjects.length == 1) {
-      const singleState = StateManager.selectedObjects[0] as NodeWrapper;
-      moveStatesString += `"${singleState.labelText}"`;
+    const nodes = draggedStuff.filter(
+      (e: SelectableObject) => e instanceof NodeWrapper,
+    );
+    const nodeCount = nodes.length;
+    const commentCount = draggedStuff.filter(
+      (e: SelectableObject) => e instanceof CommentRegion,
+    ).length;
+
+    let moveElementsString = "Move ";
+    if (nodeCount > 0) {
+      if (nodeCount > 1) {
+        moveElementsString += `${nodeCount} Nodes`;
+      } else if (nodeCount == 1) {
+        moveElementsString += `"${nodes[0].labelText}"`;
+      }
+      if (commentCount > 0) moveElementsString += ` and `;
     }
-
-    const moveNodesAction = new Action(
+    if (commentCount > 0) {
+      if (commentCount > 1) {
+        moveElementsString += `${commentCount} Comments`;
+      } else if (commentCount == 1) {
+        moveElementsString += `1 Comment`;
+      }
+    }
+    let moveElementsAction = new Action(
       "moveStates",
-      moveStatesString,
-      moveStatesForward,
-      moveStatesBackward,
-      { delta: delta, states: [...StateManager.selectedObjects] },
+      moveElementsString,
+      moveElementsForward,
+      moveElementsBackward,
+      { delta: delta, elements: draggedStuff },
+      true,
     );
 
-    UndoRedoManager.pushAction(moveNodesAction, false);
+    UndoRedoManager.pushAction(moveElementsAction, false);
   }
 }
 
@@ -172,13 +195,13 @@ export class SetCommentsTextActionData extends ActionData {
   public comments: CommentRegion[];
 }
 
-/** Holds the data associated with a "move comments" action. */
-export class MoveCommentsActionData extends ActionData {
-  /** The amount by which comments were moved in this action. */
+/** Holds the data associated with a "move nodes" action. */
+class MoveElementsActionData extends ActionData {
+  /** The amount by which nodes were moved in this action. */
   public delta: Vector2d;
 
-  /** The comments moved in this action. */
-  public comments: CommentRegion[];
+  /** The nodes moved in this action. */
+  public elements: Array<SelectableObject>;
 }
 
 /** Holds the data associated with a "set comments color" action. */

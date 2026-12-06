@@ -24,7 +24,6 @@ import {
   SetNodesIsAcceptActionData,
   ResizeCommentActionData,
   SetCommentsTextActionData,
-  MoveCommentsActionData,
   SetCommentsColorActionData,
   PasteActionData,
   CutActionData,
@@ -2168,76 +2167,6 @@ export default class StateManager {
   /** Gets whether or not dark mode is enabled. */
   public static get useDarkMode() {
     return this._useDarkMode;
-  }
-
-  /**
-   * Stores the initial position of one of the nodes at the beginning of a
-   * node-dragging operation. This value is compared to the same node's
-   * position as the drag operation continues, so that the same offset is
-   * applied to all selected nodes and it appears the user is dragging all
-   * nodes at once.
-   * @param startPos The initial position of one of the nodes.
-   */
-  public static startDragStatesOperation(startPos: Vector2d) {
-    StackableAction._dragStatesStartPosition = startPos;
-  }
-
-  /** The initial position of one of the comment regions when comments are dragged. */
-  private static _dragCommentsStartPosition: Vector2d | null = null;
-
-  /**
-   * Stores the initial position of one of the comments being dragged. Use for
-   * undo / redo operations for moving comment regions.
-   * @param startPos The initial position of one of the comments.
-   */
-  public static startDragCommentsOperation(startPos: Vector2d) {
-    this._dragCommentsStartPosition = startPos;
-  }
-
-  /**
-   * Pushes an action to the action stack that moves the selected comments
-   * by a certain amount.
-   * @param finalPos The final position of the same comment as was used for
-   * `StateManager.startDragCommentsOperation` at the beginning of this drag
-   * operation.
-   */
-  public static completeDragCommentsOperation(finalPos: Vector2d) {
-    let startPos = this._dragCommentsStartPosition;
-    let endPos = finalPos;
-    let delta: Vector2d = {
-      x: endPos.x - startPos.x,
-      y: endPos.y - startPos.y,
-    };
-
-    let moveCommentsForward = (data: MoveCommentsActionData) => {
-      data.comments.forEach((comment) => {
-        comment.setPosition({
-          x: comment.nodeGroup.position().x + delta.x,
-          y: comment.nodeGroup.position().y + delta.y,
-        });
-      });
-    };
-
-    let moveCommentsBackward = (data: MoveCommentsActionData) => {
-      data.comments.forEach((comment) => {
-        comment.setPosition({
-          x: comment.nodeGroup.position().x - delta.x,
-          y: comment.nodeGroup.position().y - delta.y,
-        });
-      });
-    };
-
-    let maybeS = this.selectedObjects.length == 1 ? "" : "s";
-    let moveCommentsAction = new Action(
-      "moveComments",
-      `Move ${this.selectedObjects.length} Comment${maybeS}`,
-      moveCommentsForward,
-      moveCommentsBackward,
-      { delta: delta, comments: [...this.selectedObjects] },
-      true,
-    );
-
-    UndoRedoManager.pushAction(moveCommentsAction, false);
   }
 
   /** The initial position of the comment region when resized. */
