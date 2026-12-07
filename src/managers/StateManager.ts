@@ -849,9 +849,12 @@ export default class StateManager {
   /**
    * Pushes an action to the action stack that removes the given node from
    * the automaton.
+   *
+   * This code is unused.
+   *
    * @param node The node to remove.
    */
-  public static(node: NodeWrapper) {
+  public static removeNode(node: NodeWrapper) {
     // Find all transitions involving this node, save those
     let transitionsInvolvingThisNode = new Set(
       this._transitionWrappers.filter((i) => i.involvesNode(node)),
