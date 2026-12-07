@@ -4,11 +4,16 @@
 const BaseColorScheme = {
   tentativeTransitionArrowColor: "red",
   selectedNodeStrokeColor: "#018ED5",
-  newConnectionGlowColor: "#2FDFFB",
+  newConnectionGlowColor: "red",
   newConnectionShadowOpacity: 1,
   newConnectionShadowBlur: 10,
   transitionSelectedArrowColor: "red",
   errorIconTextColor: "white",
+
+  hoverNodeGlowColor: "#2FDFFB",
+  hoverNodeShadowOpacity: 1,
+  hoverNodeShadowBlur: 10,
+  hoverTransitionGlowColor: "red",
 };
 
 /**
@@ -109,4 +114,9 @@ export interface ColorScheme {
   errorNodeStrokeColor: string;
   errorIconFillColor: string;
   errorIconTextColor: string;
+
+  hoverNodeGlowColor: string;
+  hoverNodeShadowOpacity: number;
+  hoverNodeShadowBlur: number;
+  hoverTransitionGlowColor: string;
 }

@@ -5,6 +5,7 @@ import { Tool } from "./Tool";
 import { Vector2d } from "konva/lib/types";
 import SelectableObject from "./SelectableObject";
 import { v4 as uuidv4 } from "uuid";
+import TransitionWrapper from "./TransitionWrapper";
 import { StackableAction } from "./managers/StackableAction";
 
 /**
@@ -56,6 +57,8 @@ export default class NodeWrapper extends SelectableObject {
   private _isErrorState: boolean = false;
   private _isSelected: boolean = false;
   private _isDebugHighlighted: boolean = false;
+
+  private _isHovered: boolean = false;
 
   /**
    * Whether or not this node is an accepting node.
@@ -351,6 +354,23 @@ export default class NodeWrapper extends SelectableObject {
   }
 
   /**
+   * Updates the appearance of the node to indicate that it can be selected
+   */
+  public enableHoverGlow() {
+    this.nodeBackground.shadowColor(
+      StateManager.colorScheme.hoverNodeGlowColor,
+    );
+    this.nodeBackground.shadowOffset({ x: 0, y: 0 });
+    this.nodeBackground.shadowOpacity(
+      StateManager.colorScheme.hoverNodeShadowOpacity,
+    );
+    this.nodeBackground.shadowBlur(
+      StateManager.colorScheme.hoverNodeShadowBlur,
+    );
+    this.nodeBackground.shadowEnabled(true);
+  }
+
+  /**
    * Disables the drop shadow effect on this node, used to indicate it is being
    * "set down" by the user.
    */
@@ -404,6 +424,11 @@ export default class NodeWrapper extends SelectableObject {
     ) {
       StateManager.tentativeTransitionTarget = this;
       this.enableNewConnectionGlow();
+    } else if (
+      StateManager.currentTool === Tool.Select ||
+      StateManager.currentTool == Tool.Transitions
+    ) {
+      this.enableHoverGlow();
     }
   }
 
@@ -420,8 +445,11 @@ export default class NodeWrapper extends SelectableObject {
         StateManager.tentativeTransitionTarget === this
       ) {
         StateManager.tentativeTransitionTarget = null;
-        this.disableShadowEffects();
       }
+      this.disableShadowEffects();
+    }
+    if (StateManager.currentTool === Tool.Select) {
+      this.disableShadowEffects();
     }
   }
 
@@ -488,8 +516,8 @@ export default class NodeWrapper extends SelectableObject {
       const allOtherSelected = StateManager.selectedObjects.filter(
         (i) => i !== this,
       );
-      allOtherSelected.forEach((obj) => {
-        if (obj instanceof SelectableObject) {
+      allOtherSelected.forEach((obj: SelectableObject) => {
+        if (!(obj instanceof TransitionWrapper)) {
           obj.konvaObject.move({
             x: delta.x,
             y: delta.y,

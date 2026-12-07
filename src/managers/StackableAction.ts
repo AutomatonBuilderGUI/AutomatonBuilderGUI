@@ -197,8 +197,10 @@ export class StackableAction {
       moveElementsBackward,
       {
         delta: delta,
-        elements: draggedStuff,
         formerMembership: formerMembership,
+        elements: draggedStuff.filter(
+          (obj: SelectableObject) => !(obj instanceof TransitionWrapper),
+        ),
       },
       true,
     );
