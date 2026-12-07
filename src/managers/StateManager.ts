@@ -1237,7 +1237,7 @@ export default class StateManager {
 
     let addNodeToCommentAction = new Action(
       "addNodeToAction",
-      `Add node "${node.labelText}" to comment"`,
+      `Add "${node.labelText}" to Comment"`,
       addNodeForward,
       addNodeBackward,
       { comment: comment, node: node },
@@ -1261,7 +1261,7 @@ export default class StateManager {
 
     const removeNodeToCommentAction = new Action(
       "addNodeToAction",
-      `Add node "${node.labelText}" to comment"`,
+      `Remove "${node.labelText}" from Comment"`,
       removeNodeForward,
       removeNodeBackward,
       { comment: comment, node: node },
