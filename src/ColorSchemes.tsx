@@ -1,9 +1,21 @@
 /**
- * The colors and visual parameters to use when dark mode is disabled.
+ * Default values for both color schemes.
  */
-export const LightColorScheme = {
+const BaseColorScheme = {
   tentativeTransitionArrowColor: "red",
   selectedNodeStrokeColor: "#018ED5",
+  newConnectionGlowColor: "#2FDFFB",
+  newConnectionShadowOpacity: 1,
+  newConnectionShadowBlur: 10,
+  transitionSelectedArrowColor: "red",
+  errorIconTextColor: "white",
+};
+
+/**
+ * The colors and visual parameters to use when dark mode is disabled.
+ */
+export const LightColorScheme: ColorScheme = {
+  ...BaseColorScheme,
 
   nodeFill: "white",
   nodeStrokeColor: "black",
@@ -12,10 +24,6 @@ export const LightColorScheme = {
 
   nodeLabelColor: "black",
 
-  newConnectionGlowColor: "#2FDFFB",
-  newConnectionShadowOpacity: 1,
-  newConnectionShadowBlur: 10,
-
   nodeDragDropShadowColor: "#000000",
   nodeDragDropShadowOpacity: 0.2,
   nodeDragDropShadowBlur: 10,
@@ -23,7 +31,6 @@ export const LightColorScheme = {
   nodeDebugHighlightColor: "#ffee00",
 
   transitionDebugColor: " #ffee00",
-  transitionSelectedArrowColor: "red",
   transitionArrowColor: "black",
   transitionLabelColor: "black",
   transitionLabelStrokeColor: "white",
@@ -33,15 +40,13 @@ export const LightColorScheme = {
   errorNodeFillColor: "rgb(254, 226, 225)", // Light red
   errorNodeStrokeColor: "rgb(220, 38, 37)", // Dark red
   errorIconFillColor: "rgb(220, 38, 37)", // Dark red
-  errorIconTextColor: "white",
 };
 
 /**
  * The colors and visual parameters to use when dark mode is enabled.
  */
-export const DarkColorScheme = {
-  tentativeTransitionArrowColor: "red",
-  selectedNodeStrokeColor: "#018ED5",
+export const DarkColorScheme: ColorScheme = {
+  ...BaseColorScheme,
 
   nodeFill: "#2F2F2F",
   nodeStrokeColor: "#F0F0F0",
@@ -50,18 +55,13 @@ export const DarkColorScheme = {
 
   nodeLabelColor: "white",
 
-  newConnectionGlowColor: "#2FDFFB",
-  newConnectionShadowOpacity: 1,
-  newConnectionShadowBlur: 10,
-
   nodeDragDropShadowColor: "#FFFFFF",
   nodeDragDropShadowOpacity: 0.3,
   nodeDragDropShadowBlur: 10,
 
   nodeDebugHighlightColor: "#7c7401",
 
-  transitionDebugColor: "#ffee00",
-  transitionSelectedArrowColor: "red",
+  transitionDebugColor: "#7c7401",
   transitionArrowColor: "#E0E0E0",
   transitionLabelColor: "white",
   transitionLabelStrokeColor: "black",
@@ -71,7 +71,6 @@ export const DarkColorScheme = {
   errorNodeFillColor: "#4f0203",
   errorNodeStrokeColor: "red",
   errorIconFillColor: "red",
-  errorIconTextColor: "white",
 };
 
 /**
@@ -95,6 +94,9 @@ export interface ColorScheme {
   nodeDragDropShadowColor: string;
   nodeDragDropShadowOpacity: number;
   nodeDragDropShadowBlur: number;
+
+  nodeDebugHighlightColor: string;
+  transitionDebugColor: string;
 
   transitionSelectedArrowColor: string;
   transitionArrowColor: string;
