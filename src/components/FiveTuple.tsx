@@ -1,4 +1,4 @@
-import StateManager from "../StateManager";
+import StateManager from "../managers/StateManager";
 import * as React from "react";
 
 function idToSymbolState(id: string): string {

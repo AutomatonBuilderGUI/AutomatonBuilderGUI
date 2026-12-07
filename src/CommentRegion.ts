@@ -1,10 +1,11 @@
 import Konva from "konva";
-import StateManager from "./StateManager";
+import StateManager from "./managers/StateManager";
 import { Tool } from "./Tool";
 import { Vector2d } from "konva/lib/types";
 import SelectableObject from "./SelectableObject";
 import { v4 as uuidv4 } from "uuid";
 import NodeWrapper from "./NodeWrapper";
+import { StackableAction } from "./managers/StackableAction";
 
 export default class CommentRegion extends SelectableObject {
   // make the color configurable later
@@ -278,7 +279,7 @@ export default class CommentRegion extends SelectableObject {
     } else {
       StateManager.addToSelection(additionalSelection);
     }
-    StateManager.startDragCommentsOperation(this.lastPos);
+    StackableAction.startDragElementsOperation(this.lastPos);
   }
 
   public onDragMove(ev: Konva.KonvaEventObject<MouseEvent>) {
@@ -307,7 +308,7 @@ export default class CommentRegion extends SelectableObject {
     // prevents calling completeDrag when no cooresponding startDrag was previously called
     if (ev.evt === undefined) return;
     StateManager.allowOtherActions();
-    StateManager.completeDragCommentsOperation(this.nodeGroup.position());
+    StackableAction.completeDragElementsOperation(this.nodeGroup.position());
   }
 
   /**
@@ -406,14 +407,6 @@ export default class CommentRegion extends SelectableObject {
 
     // allow textbox width to adjust to new regionRect width
     this.text = this._text;
-  }
-
-  /**
-   * Sets the comment to have a new position.
-   * @param position The new position to set the comment to.
-   */
-  public setPosition(position: Vector2d) {
-    this.nodeGroup.position(position);
   }
 
   /**
