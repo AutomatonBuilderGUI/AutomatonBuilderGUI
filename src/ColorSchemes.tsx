@@ -4,7 +4,7 @@
 const BaseColorScheme = {
   tentativeTransitionArrowColor: "red",
   selectedNodeStrokeColor: "#018ED5",
-  newConnectionGlowColor: "#2FDFFB",
+  newConnectionGlowColor: "red",
   newConnectionShadowOpacity: 1,
   newConnectionShadowBlur: 10,
   transitionSelectedArrowColor: "red",
