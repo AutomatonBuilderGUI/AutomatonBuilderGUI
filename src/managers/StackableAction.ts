@@ -164,7 +164,12 @@ export class StackableAction {
       moveElementsString,
       moveElementsForward,
       moveElementsBackward,
-      { delta: delta, elements: draggedStuff },
+      {
+        delta: delta,
+        elements: draggedStuff.filter(
+          (obj: SelectableObject) => !(obj instanceof TransitionWrapper),
+        ),
+      },
       true,
     );
 
