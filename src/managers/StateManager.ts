@@ -39,6 +39,7 @@ import {
   AddTransitionActionData,
   RemoveTransitionActionData,
   SetTransitionAcceptsTokenData,
+  NodeAndCommentData,
 } from "./StackableAction";
 
 import { onKeyDown } from "./InputManager";
@@ -220,6 +221,10 @@ export default class StateManager {
     if (this._startNode === node) {
       this.startNode = null;
     }
+  }
+
+  public static get comments(): CommentRegion[] {
+    return StateManager._commentRegions;
   }
 
   /**
@@ -844,6 +849,9 @@ export default class StateManager {
   /**
    * Pushes an action to the action stack that removes the given node from
    * the automaton.
+   *
+   * This code is unused.
+   *
    * @param node The node to remove.
    */
   public static removeNode(node: NodeWrapper) {
@@ -1219,6 +1227,52 @@ export default class StateManager {
     UndoRedoManager.pushAction(removeTransitionAction);
   }
 
+  public static addNodeToComment(comment: CommentRegion, node: NodeWrapper) {
+    if (comment.isNodeInCommentGroup(node)) return;
+
+    let addNodeForward = (data: NodeAndCommentData) => {
+      data.comment.addNodeToCommentGroup(data.node);
+    };
+
+    let addNodeBackward = (data: NodeAndCommentData) => {
+      data.comment.removeNodeFromCommentGroup(data.node);
+    };
+
+    let addNodeToCommentAction = new Action(
+      "addNodeToAction",
+      `Add "${node.labelText}" to Comment"`,
+      addNodeForward,
+      addNodeBackward,
+      { comment: comment, node: node },
+    );
+
+    UndoRedoManager.pushAction(addNodeToCommentAction);
+  }
+
+  public static removeNodeFromComment(
+    comment: CommentRegion,
+    node: NodeWrapper,
+  ) {
+    if (!comment.isNodeInCommentGroup(node)) return;
+
+    const removeNodeForward = (data: NodeAndCommentData) => {
+      data.comment.removeNodeFromCommentGroup(data.node);
+    };
+    const removeNodeBackward = (data: NodeAndCommentData) => {
+      data.comment.addNodeToCommentGroup(data.node);
+    };
+
+    const removeNodeToCommentAction = new Action(
+      "removeNodeFromAction",
+      `Remove "${node.labelText}" from Comment"`,
+      removeNodeForward,
+      removeNodeBackward,
+      { comment: comment, node: node },
+    );
+
+    UndoRedoManager.pushAction(removeNodeToCommentAction);
+  }
+
   /**
    * Pushes an action to the action stack that adds a new token with an
    * empty symbol to the automaton.
@@ -1538,12 +1592,22 @@ export default class StateManager {
 
   /** Sets the selection in a way supported by the UndoRedoManager */
   public static setSelection(objs: SelectableObject[]) {
+    const uniqueObjs: SelectableObject[] = []; //protect against double-counting an object.
+    objs.forEach((obj: SelectableObject) => {
+      if (uniqueObjs.indexOf(obj) == -1) {
+        uniqueObjs.push(obj);
+      }
+    });
+
     if (
-      objs.concat(StateManager.selectedObjects).every((e: SelectableObject) => {
-        return (
-          objs.indexOf(e) > -1 && StateManager.selectedObjects.indexOf(e) > -1
-        );
-      })
+      uniqueObjs
+        .concat(StateManager.selectedObjects)
+        .every((e: SelectableObject) => {
+          return (
+            uniqueObjs.indexOf(e) > -1 &&
+            StateManager.selectedObjects.indexOf(e) > -1
+          );
+        })
     ) {
       return; //if the selection is the same, we don't do anything.
     }
@@ -1574,7 +1638,7 @@ export default class StateManager {
       "Change Selection",
       forward,
       backward,
-      { oldSelection: StateManager._selectedObjects, newSelection: objs },
+      { oldSelection: StateManager._selectedObjects, newSelection: uniqueObjs },
       true,
     );
     UndoRedoManager.pushAction(action);
@@ -2183,17 +2247,26 @@ export default class StateManager {
   }
 
   public static endResizeCommentOperation() {
-    let endSize = StateManager._resizeComment.getSize();
-    let endPos = StateManager._resizeComment.konvaObject.position();
+    let resizedComment: CommentRegion = StateManager._resizeComment;
+
+    let endSize = resizedComment.getSize();
+    let endPos = resizedComment.konvaObject.position();
+
+    let lostNodes: NodeWrapper[] = resizedComment.associatedNodes.filter(
+      (e: NodeWrapper) => !resizedComment.isNodeInRect(e),
+    );
+    lostNodes.forEach((e) => resizedComment.removeNodeFromCommentGroup(e));
 
     let resizeCommentForward = (data: ResizeCommentActionData) => {
       data.comment.konvaObject.position(endPos);
       data.comment.setSize(endSize);
+      data.lostNodes.forEach((e) => data.comment.removeNodeFromCommentGroup(e));
     };
 
     let resizeCommentBackward = (data: ResizeCommentActionData) => {
       data.comment.konvaObject.position(data.oldPos);
       data.comment.setSize(data.oldSize);
+      data.lostNodes.forEach((e) => data.comment.addNodeToCommentGroup(e));
     };
 
     let resizeCommentAction = new Action(
@@ -2205,6 +2278,7 @@ export default class StateManager {
         oldPos: StateManager._resizeCommentStartPosition,
         oldSize: StateManager._resizeCommentStartSize,
         comment: StateManager._resizeComment,
+        lostNodes: lostNodes,
       },
       true,
     );

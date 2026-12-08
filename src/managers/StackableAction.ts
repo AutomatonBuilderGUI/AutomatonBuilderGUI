@@ -109,6 +109,24 @@ export class StackableAction {
         (e: SelectableObject) => !(e instanceof TransitionWrapper),
       );
 
+    let formerMembership: Map<CommentRegion, NodeWrapper[]> = new Map();
+    StateManager.comments.forEach((comment: CommentRegion) => {
+      formerMembership.set(
+        comment,
+        draggedStuff
+          .filter((e: SelectableObject) => e instanceof NodeWrapper)
+          .filter(
+            (node: NodeWrapper) =>
+              !comment.isNodeInRect(node) && comment.isNodeInCommentGroup(node),
+          ),
+      );
+    });
+    formerMembership.forEach((states: NodeWrapper[], comment: CommentRegion) =>
+      states.forEach((state: NodeWrapper) =>
+        comment.removeNodeFromCommentGroup(state),
+      ),
+    );
+
     let moveElementsForward = (data: MoveElementsActionData) => {
       data.elements.forEach((element: SelectableObject) => {
         element.konvaObject.position({
@@ -120,6 +138,13 @@ export class StackableAction {
         }
       });
       StateManager.updateTransitions();
+
+      data.formerMembership.forEach(
+        (states: NodeWrapper[], comment: CommentRegion) =>
+          states.forEach((state: NodeWrapper) =>
+            comment.removeNodeFromCommentGroup(state),
+          ),
+      );
     };
 
     let moveElementsBackward = (data: MoveElementsActionData) => {
@@ -132,6 +157,12 @@ export class StackableAction {
           this.updateStartNodePosition();
         }
       });
+      data.formerMembership.forEach(
+        (value: NodeWrapper[], key: CommentRegion) =>
+          value.forEach((state: NodeWrapper) =>
+            key.addNodeToCommentGroup(state),
+          ),
+      );
       StateManager.updateTransitions();
     };
 
@@ -166,6 +197,7 @@ export class StackableAction {
       moveElementsBackward,
       {
         delta: delta,
+        formerMembership: formerMembership,
         elements: draggedStuff.filter(
           (obj: SelectableObject) => !(obj instanceof TransitionWrapper),
         ),
@@ -187,6 +219,10 @@ export class ResizeCommentActionData extends ActionData {
 
   /** The comment being resized in this action. */
   public comment: CommentRegion;
+
+  /** Nodes loose grouping due to comment resizing */
+
+  public lostNodes: NodeWrapper[];
 }
 
 /** Holds the data associated with a "set comments text" action. */
@@ -207,6 +243,8 @@ class MoveElementsActionData extends ActionData {
 
   /** The nodes moved in this action. */
   public elements: Array<SelectableObject>;
+
+  public formerMembership: Map<CommentRegion, NodeWrapper[]>;
 }
 
 /** Holds the data associated with a "set comments color" action. */
@@ -387,4 +425,12 @@ export class SetTransitionAcceptsTokenData extends ActionData {
 
   /** The token added to or removed from the transition in this action. */
   public token: TokenWrapper;
+}
+
+export class NodeAndCommentData extends ActionData {
+  /** The node being added/removed from the comment */
+  public node: NodeWrapper;
+
+  /** The comment being associated with the node */
+  public comment: CommentRegion;
 }
