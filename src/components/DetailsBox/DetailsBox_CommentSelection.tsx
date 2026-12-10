@@ -76,28 +76,29 @@ function DetailsBox_CommentNode(props: DetailsBox_CommentNodeProps) {
 }
 
 /**
- * Creates the UI for modifying one or more nodes, including its label, whether it is an
+ * Creates the UI for modifying one or more comments, including its description, associated nodes, and color
  * accepting node, and whether it is the designated start node.
  * @param props
- * @param {NodeWrapper} props.nodeWrapper The node that this editor will modify.
- * @param {NodeWrapper} props.startNode The node currently marked as the start node.
- * @param {React.Dispatch<React.SetStateAction<NodeWrapper>>} props.setStartNode
- * A function for setting the start node.
+ * @param {CommentRegion[]} comments
+ * all the selected comments
  * @returns
  */
-export default function DetailsBox_StateSelection(
+export default function DetailsBox_CommentSelection(
   props: DetailsBox_CommentSelectionProps,
 ) {
   const comments = props.comments as CommentRegion[];
-
-  const isMultiSelection = comments.length > 1;
 
   const [commentText, setCommentText] = useState(comments[0].text);
   const [regionColor, setRegionColor] = useState(comments[0].color);
 
   let updateText = (newText: string) => {
+    comments.forEach((c: CommentRegion) => (c.text = newText)); // Directly override the comment text to make it change for editing.
     setCommentText(newText);
-    StateManager.setCommentRegionText(comments, newText);
+  };
+
+  let updateCommentText = () => {
+    if (comments.some((e: CommentRegion) => e.text != commentText))
+      StateManager.setCommentRegionText(comments, commentText);
   };
 
   let updateColor = (newColor: string) => {
@@ -118,6 +119,7 @@ export default function DetailsBox_StateSelection(
       placeholder="description"
       value={commentText}
       onChange={(e) => updateText(e.target.value)}
+      onBlur={(e) => updateCommentText()}
     ></input>
   );
 
