@@ -76,7 +76,7 @@ function DetailsBox_CommentNode(props: DetailsBox_CommentNodeProps) {
 }
 
 /**
- * Creates the UI for modifying one or more comments, including its description, whether it is an
+ * Creates the UI for modifying one or more comments, including its description, associated nodes, and color
  * accepting node, and whether it is the designated start node.
  * @param props
  * @param {CommentRegion[]} comments
